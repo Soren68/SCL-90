@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>九大维度心理健康自测</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e5e7eb;
+            width: 100%;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .dimension-name {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .dimension-score {
+            font-size: 12px;
+            color: #999;
+            text-align: right;
+        }
+
+        .score-bar {
+            background: #f0f0f0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0 12px 0;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        .option-btn {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid #e5e7eb;
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option-btn.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #f0f4ff;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .start-page {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .start-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .start-subtitle {
+            font-size: 16px;
+            color: #667eea;
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        .start-description {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .result-score-large {
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 16px 0;
+        }
+
+        .result-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .result-level {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 进度条 -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <!-- 开始页面 -->
+        <div id="startPage" class="start-page">
+            <h1 class="start-title">九大维度心理健康自测</h1>
+            <p class="start-subtitle">探索情绪信号，定位压力状态</p>
+            <p class="start-description">
+                本测评基于 SCL-90 科学改编，耗时约 5 分钟（27 题）。从九大身心维度深度剖析你的近一周情绪，帮你找准调节方向。<br><br>
+                <span style="font-size: 12px; color: #999;">注：本结果仅供自我筛查，不作为医疗诊断依据。请凭直觉作答，接纳当下的每一种状态。</span>
+            </p>
+            <button class="btn-primary" onclick="startTest()" style="width: 100%; font-size: 18px; padding: 14px;">
+                开始测试
+            </button>
+        </div>
+
+        <!-- 题目页面 -->
+        <div id="testPage" class="hidden">
+            <div style="padding: 40px 30px;">
+                <!-- 题号与进度 -->
+                <div style="margin-bottom: 20px;">
+                    <p style="font-size: 12px; color: #999;">第 <span id="currentQuestion">1</span> / 27 题</p>
+                </div>
+
+                <!-- 题目 -->
+                <h2 id="questionText" style="font-size: 18px; font-weight: 600; color: #1a1a1a; margin-bottom: 24px; line-height: 1.6;"></h2>
+
+                <!-- 选项 -->
+                <div id="optionsContainer" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 32px;">
+                </div>
+
+                <!-- 导航按钮 -->
+                <div style="display: flex; gap: 12px; justify-content: space-between;">
+                    <button class="btn-secondary" id="prevBtn" onclick="previousQuestion()" style="flex: 1;">
+                        上一题
+                    </button>
+                    <button class="btn-primary" id="nextBtn" onclick="nextQuestion()" style="flex: 1;" disabled>
+                        下一题
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div id="resultPage" class="hidden">
+            <div style="padding: 40px 30px;">
+                <!-- 总分卡片 -->
+                <div style="text-align: center; margin-bottom: 32px; padding: 24px; background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); border-radius: 12px;">
+                    <p style="font-size: 13px; color: #999; margin-bottom: 8px;">你的心理压力评分</p>
+                    <div class="result-score-large" id="totalScore">0</div>
+                    <p class="result-level" id="resultLevel"></p>
+                    <p class="result-title" id="resultTitle"></p>
+                </div>
+
+                <!-- 维度分数 -->
+                <div style="margin-bottom: 32px;">
+                    <p style="font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 16px;">九大维度评分详情</p>
+                    <div id="dimensionsContainer"></div>
+                </div>
+
+                <!-- 结果解读 -->
+                <div style="padding: 20px; background: #f8f9fa; border-radius: 12px; margin-bottom: 24px;">
+                    <p style="font-size: 13px; line-height: 1.8; color: #555;" id="resultInterpretation"></p>
+                </div>
+
+                <!-- 重新测试按钮 -->
+                <button class="btn-primary" onclick="resetTest()" style="width: 100%; font-size: 16px; padding: 12px;">
+                    重新测试
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 测试题目数据
+        const questions = [
+            { text: "感到神经紧张、易激惹", dimension: 0 },
+            { text: "感到头晕或头疼", dimension: 1 },
+            { text: "感到心里烦躁不安", dimension: 2 },
+            { text: "感到胸口疼痛或压抑感", dimension: 3 },
+            { text: "感到害怕失去控制", dimension: 4 },
+            { text: "感到害怕会死亡", dimension: 5 },
+            { text: "感到手脚发热或发冷", dimension: 6 },
+            { text: "感到昏迷或头昏眼花", dimension: 7 },
+            { text: "感到呼吸困难", dimension: 8 },
+            { text: "感到手脚无力或酸软", dimension: 0 },
+            { text: "感到后背发热或发冷", dimension: 1 },
+            { text: "感到肌肉酸痛或紧张", dimension: 2 },
+            { text: "晚上睡眠困难或易醒", dimension: 3 },
+            { text: "感到工作效率下降或注意力难集中", dimension: 4 },
+            { text: "感到食欲下降或进食困难", dimension: 5 },
+            { text: "感到容易疲劳或乏力", dimension: 6 },
+            { text: "感到性欲下降或兴趣缺乏", dimension: 7 },
+            { text: "感到与他人有隔阂或距离", dimension: 8 },
+            { text: "感到害羞或容易脸红", dimension: 0 },
+            { text: "感到心烦意乱或坐立不安", dimension: 1 },
+            { text: "感到自己无能或无用", dimension: 2 },
+            { text: "感到自己是个失败者", dimension: 3 },
+            { text: "感到内疚感或自责", dimension: 4 },
+            { text: "感到压力很大或承受不住", dimension: 5 },
+            { text: "感到害怕会崩溃或发疯", dimension: 6 },
+            { text: "感到生活没有意义", dimension: 7 },
+            { text: "感到对未来感到绝望", dimension: 8 },
+            { text: "感到心情沮丧或抑郁", dimension: 0 }
+        ];
+
+        const dimensions = [
+            "躯体化",
+            "强迫症状",
+            "人际敏感",
+            "抑郁",
+            "焦虑",
+            "敌对性",
+            "恐怖",
+            "偏执",
+            "精神病性"
+        ];
+
+        const resultInterpretations = {
+            level1: {
+                title: "身心轻盈・稳定自愈型",
+                subtitle: "27–39 分｜身心状态良好",
+                text: "你的心理状态处于优质平衡区间，身心协同度很高，是自带情绪免疫力的状态。日常小压力能快速自我消化，睡眠、社交、思维都保持在舒适节奏里，很少陷入内耗与纠结。你拥有清晰的自我边界，懂得照顾自身感受，面对琐事不会过度放大，对生活保有平和的掌控感。\n\n这份稳定并非天生，而是你懂得及时止损、适度放松、不勉强自己的结果。建议继续保持规律作息、轻度运动与独处放空的习惯，偶尔给自己安排小确幸，巩固这份轻盈感。你无需刻意改变，只需守住当下的节奏，这份从容本身就是最珍贵的心理财富，也会在潜移默化中温暖身边的人。"
+            },
+            level2: {
+                title: "轻度承压・温和调适型",
+                subtitle: "40–57 分｜轻度压力负荷",
+                text: "你正处于正常生活压力区间，属于多数人的常态状态，无需过度焦虑。近期可能因工作、人际、生活琐事积累了轻微疲惫，偶尔会失眠、多想、社交略感疲惫，但并未影响核心生活节奏。你的情绪有轻微波动，属于身体发出的温和提醒，而非心理问题。\n\n压力多集中在单一维度，并未全面扩散，调整难度较低。建议每天预留 10 分钟专属放松时间，做呼吸练习、简单拉伸或沉浸式听歌，减少无意义刷手机与过度思虑。遇到烦心事及时倾诉，不把情绪憋在心里，一周左右即可恢复平稳。接纳短暂的疲惫，允许自己偶尔偷懒，你的身心有足够能力慢慢回弹。"
+            },
+            level3: {
+                title: "中度内耗・深度滋养型",
+                subtitle: "58–72 分｜中度内耗困扰",
+                text: "你的身心已出现明显透支信号，压力从单一维度扩散，开始影响睡眠、情绪、社交或专注力，属于需要主动干预的内耗状态。你可能长期隐忍情绪、过度追求完美、在意他人评价，或是被重复思绪、人际敏感持续消耗，明明没做重活却总觉得疲惫不堪。\n\n此时强行硬撑只会加重内耗，核心需求是「暂停与滋养」。建议先降低对自己的要求，允许事情不完美、关系不圆满，每天保证基础睡眠，减少高压社交与高强度信息输入。针对性照顾高分维度的困扰，用小而确定的行动重建掌控感，比如整理房间、出门散步、写情绪日记。给自己两周温和调适期，必要时向信任的人倾诉，身心会逐步回归平稳。"
+            },
+            level4: {
+                title: "高压透支・紧急休整型",
+                subtitle: "73–81 分｜高压透支预警",
+                text: "你正处于重度压力透支状态，身心长期处于紧绷、疲惫、失控的边缘，情绪、躯体、思维都已发出强烈求救信号，这不是脆弱，而是你撑得太久、亏欠自己太多。此时最优先的事不是解决问题，而是无条件休整：放下不必要的责任与期待，暂停内卷、讨好、过度思虑，把「照顾自己」放在第一位。\n\n不必强迫自己坚强，允许脆弱、允许流泪、允许暂时摆烂，先修复睡眠与躯体不适，再逐步梳理情绪。请一定主动寻求支持，和家人朋友沟通，或借助专业陪伴，不要独自硬扛。高压状态是暂时的，只要你愿意停下来接纳自己、滋养自己，身心会慢慢卸下重担，逐步找回安全、平静与力量，你值得被温柔对待，更值得好好休息。"
+            }
+        };
+
+        let currentQuestionIndex = 0;
+        let answers = new Array(27).fill(null);
+        let dimensionScores = new Array(9).fill(0);
+
+        function startTest() {
+            document.getElementById('startPage').classList.add('hidden');
+            document.getElementById('testPage').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            document.getElementById('questionText').textContent = question.text;
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+
+            // 更新进度条
+            const progress = ((currentQuestionIndex + 1) / 27) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            // 生成选项
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.createElement('button');
+                btn.textContent = i;
+                btn.className = 'option-btn p-3 text-center rounded-lg font-semibold';
+                if (answers[currentQuestionIndex] === i) {
+                    btn.classList.add('selected');
+                }
+                btn.onclick = () => selectOption(i, btn);
+                optionsContainer.appendChild(btn);
+            }
+
+            // 更新导航按钮
+            document.getElementById('prevBtn').style.display = currentQuestionIndex === 0 ? 'none' : 'block';
+            document.getElementById('nextBtn').disabled = answers[currentQuestionIndex] === null;
+        }
+
+        function selectOption(score, btn) {
+            answers[currentQuestionIndex] = score;
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < 26) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function showResult() {
+            // 计算维度分数
+            dimensionScores.fill(0);
+            for (let i = 0; i < 27; i++) {
+                const dimensionIndex = questions[i].dimension;
+                dimensionScores[dimensionIndex] += answers[i];
+            }
+
+            // 计算总分
+            const totalScore = dimensionScores.reduce((a, b) => a + b, 0);
+
+            // 显示结果
+            document.getElementById('testPage').classList.add('hidden');
+            document.getElementById('resultPage').classList.remove('hidden');
+            document.getElementById('progressFill').style.width = '100%';
+
+            document.getElementById('totalScore').textContent = totalScore;
+
+            // 确定结果级别
+            let result;
+            if (totalScore <= 39) {
+                result = resultInterpretations.level1;
+            } else if (totalScore <= 57) {
+                result = resultInterpretations.level2;
+            } else if (totalScore <= 72) {
+                result = resultInterpretations.level3;
+            } else {
+                result = resultInterpretations.level4;
+            }
+
+            document.getElementById('resultLevel').textContent = result.subtitle;
+            document.getElementById('resultTitle').textContent = result.title;
+            document.getElementById('resultInterpretation').textContent = result.text;
+
+            // 显示维度分数
+            const dimensionsContainer = document.getElementById('dimensionsContainer');
+            dimensionsContainer.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const score = dimensionScores[i];
+                const percentage = (score / 9) * 100;
+                const isHighScore = score >= 7;
+
+                const div = document.createElement('div');
+                div.style.marginBottom = '16px';
+                div.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <p class="dimension-name">${dimensions[i]}${isHighScore ? ' <span style="color: #e74c3c; font-size: 11px;">⚠ 核心压力源</span>' : ''}</p>
+                        <p class="dimension-score">${score}/9</p>
+                    </div>
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: ${percentage}%;"></div>
+                    </div>
+                `;
+                dimensionsContainer.appendChild(div);
+            }
+        }
+
+        function resetTest() {
+            currentQuestionIndex = 0;
+            answers = new Array(27).fill(null);
+            dimensionScores = new Array(9).fill(0);
+            document.getElementById('resultPage').classList.add('hidden');
+            document.getElementById('startPage').classList.remove('hidden');
+            document.getElementById('progressFill').style.width = '0%';
+        }
+
+        // 初始化
+        document.getElementById('prevBtn').style.display = 'none';
+    </script>
+</body>
+</html>
